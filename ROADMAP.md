@@ -195,3 +195,12 @@
 - [ ] Customisable keyboard shortcuts and per-alert-type sounds
 - [ ] Installable PWA with push notifications for phone use
 
+## Code review (2026-11-15)
+
+A short, partial read of the code (mostly server and network paths), not a full audit.
+The fix was not yet committed when this was written.
+
+- [x] The options scan task had no reference kept, so it could be garbage collected mid-scan. `server/app.py` now holds it until it finishes.
+- [ ] `feeds.py` `fetch_news` silently skips a feed that fails, with no log line or status entry, so a permanently broken feed is invisible.
+- [ ] `options.py`: an exception while saving results or raising alerts aborts the whole scan (per-symbol fetch errors are handled).
+- [ ] `put_settings` accepts `ui` and `history` values of any size. Local only, so low risk.

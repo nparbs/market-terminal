@@ -37,6 +37,7 @@ def apply_settings(s):
         CFG["push"] = {**CFG.get("push", {}), **s["push"]}
 
 subscribers: set[asyncio.Queue] = set()
+_scan_tasks: set[asyncio.Task] = set()
 status: dict[str, dict] = {}
 FRESH_SECONDS = 30 * 60  # only alert on posts newer than this (feeds sometimes surface old items)
 SWING_MAX_GAP = 2 * 3600  # compare hourly snapshots only; after downtime a big move isn't "within the hour"
@@ -371,7 +372,9 @@ async def options_flow(symbol: str | None = None):
 @app.post("/api/options/scan")
 async def options_scan():
     if not options.state["scanning"]:
-        asyncio.create_task(options.scan(CFG, on_unusual))
+        t = asyncio.create_task(options.scan(CFG, on_unusual))
+        _scan_tasks.add(t)  # keep a reference so the task isn't garbage collected mid-scan
+        t.add_done_callback(_scan_tasks.discard)
     return {"ok": True}
 
 
